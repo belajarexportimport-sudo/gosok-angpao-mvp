@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gosok Angpao - Event Imlek Special</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        h1 {
+            color: #ff6b6b;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        .input-group label {
+            display: block;
+            text-align: left;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .error {
+            background: #fee;
+            color: #c00;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+            color: #7f8c8d;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .admin-link {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        .admin-link a {
+            color: #7f8c8d;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .admin-link a:hover {
+            color: #ff6b6b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="logo">🧧</div>
+        <h1>Gosok Angpao</h1>
+        <p class="subtitle">Event Imlek Special - Gosok & Menangkan Hadiah!</p>
+
+        <div class="error" id="error"></div>
+
+        <form id="voucherForm">
+            <div class="input-group">
+                <label for="voucherCode">Masukkan Kode Voucher</label>
+                <input type="text" id="voucherCode" placeholder="ANGPAO2026" required maxlength="20">
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">
+                🎉 Mulai Gosok Angpao
+            </button>
+        </form>
+
+        <div class="instructions">
+            <h3>📋 Cara Bermain:</h3>
+            <ol>
+                <li>Masukkan kode voucher yang Anda terima</li>
+                <li>Klik tombol "Mulai Gosok Angpao"</li>
+                <li>Gosok angpao di layar untuk melihat hadiah</li>
+                <li>Selamat! Hadiah Anda akan ditampilkan</li>
+            </ol>
+        </div>
+
+        <div class="admin-link">
+            <a href="admin.html">🔐 Admin Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('voucherForm');
+        const voucherInput = document.getElementById('voucherCode');
+        const errorDiv = document.getElementById('error');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Demo vouchers (in real app, this would be validated against Supabase)
+        const demoVouchers = {
+            'ANGPAO2026': { prize: 'Rp 100.000', text: 'Selamat! Anda Menang' },
+            'IMLEK2026': { prize: 'Rp 50.000', text: 'Hoki! Rezeki Datang' },
+            'HUAT2026': { prize: 'Rp 25.000', text: 'Mantap! Dapat Hadiah' },
+            'DEMO123': { prize: 'Voucher Belanja', text: 'Yeay! Dapat Voucher' }
+        };
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+            setTimeout(() => {
+                errorDiv.classList.remove('show');
+            }, 3000);
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const code = voucherInput.value.trim().toUpperCase();
+
+            if (!code) {
+                showError('❌ Kode voucher tidak boleh kosong!');
+                return;
+            }
+
+            // Check if voucher exists (demo mode)
+            if (!demoVouchers[code]) {
+                showError('❌ Kode voucher tidak valid atau sudah digunakan!');
+                return;
+            }
+
+            // Store voucher data in sessionStorage
+            sessionStorage.setItem('currentVoucher', JSON.stringify({
+                code: code,
+                ...demoVouchers[code]
+            }));
+
+            // Redirect to scratch page
+            window.location.href = 'scratch.html';
+        });
+
+        // Auto-uppercase input
+        voucherInput.addEventListener('input', (e) => {
+            e.target.value = e.target.value.toUpperCase();
+        });
+    </script>
+</body>
+
+</html>

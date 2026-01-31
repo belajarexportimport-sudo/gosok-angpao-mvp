@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gosok Angpao - Scratch Card</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+
+        .instruction {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .scratch-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .prize-content {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .prize-content h2 {
+            color: #ff6b6b;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .prize-amount {
+            font-size: 48px;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .prize-text {
+            font-size: 18px;
+            color: #7f8c8d;
+        }
+
+        #scratchCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .progress {
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .celebration {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .celebration.show {
+            display: block;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff6b6b;
+            animation: fall 3s linear;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: transform 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="celebration" id="celebration"></div>
+
+    <div class="container">
+        <h1>🧧 Gosok Angpao Anda!</h1>
+        <p class="instruction">Gosok area abu-abu untuk melihat hadiah Anda</p>
+
+        <div class="scratch-container">
+            <div class="prize-content" id="prizeContent">
+                <h2 id="prizeText">Selamat!</h2>
+                <div class="prize-amount" id="prizeAmount">Rp 100.000</div>
+                <p class="prize-text">Anda Mendapat Hadiah!</p>
+            </div>
+            <canvas id="scratchCanvas"></canvas>
+        </div>
+
+        <div class="progress" id="progress">Tergosok: 0%</div>
+
+        <button class="btn" onclick="window.location.href='index.html'">
+            🏠 Kembali ke Beranda
+        </button>
+    </div>
+
+    <script>
+        // Get voucher data from sessionStorage
+        const voucherData = JSON.parse(sessionStorage.getItem('currentVoucher') || '{}');
+
+        if (!voucherData.code) {
+            window.location.href = 'index.html';
+        }
+
+        // Update prize display
+        document.getElementById('prizeText').textContent = voucherData.text || 'Selamat!';
+        document.getElementById('prizeAmount').textContent = voucherData.prize || 'Hadiah Menarik';
+
+        // Scratch card setup
+        const canvas = document.getElementById('scratchCanvas');
+        const ctx = canvas.getContext('2d');
+        const prizeContent = document.getElementById('prizeContent');
+        const progressDiv = document.getElementById('progress');
+
+        // Set canvas size
+        function resizeCanvas() {
+            const rect = prizeContent.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            // Draw scratch layer
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#95a5a6');
+            gradient.addColorStop(1, '#7f8c8d');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Add text
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 24px Poppins';
+            ctx.textAlign = 'center';
+            ctx.fillText('GOSOK DI SINI', canvas.width / 2, canvas.height / 2 - 10);
+            ctx.font = '16px Poppins';
+            ctx.fillText('👆', canvas.width / 2, canvas.height / 2 + 20);
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Scratch variables
+        let isScratching = false;
+        let scratchedPixels = 0;
+        const totalPixels = canvas.width * canvas.height;
+
+        function scratch(x, y) {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 30, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+
+        function calculateProgress() {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            let transparent = 0;
+
+            for (let i = 3; i < imageData.data.length; i += 4) {
+                if (imageData.data[i] === 0) transparent++;
+            }
+
+            const percentage = Math.floor((transparent / totalPixels) * 100);
+            progressDiv.textContent = `Tergosok: ${percentage}%`;
+
+            // Show celebration when 70% scratched
+            if (percentage > 70 && !document.getElementById('celebration').classList.contains('show')) {
+                showCelebration();
+            }
+        }
+
+        function showCelebration() {
+            const celebration = document.getElementById('celebration');
+            celebration.classList.add('show');
+
+            // Create confetti
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3'][Math.floor(Math.random() * 4)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    celebration.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+
+            setTimeout(() => {
+                celebration.classList.remove('show');
+            }, 3000);
+        }
+
+        // Mouse events
+        canvas.addEventListener('mousedown', (e) => {
+            isScratching = true;
+            const rect = canvas.getBoundingClientRect();
+            scratch(e.clientX - rect.left, e.clientY - rect.top);
+            calculateProgress();
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isScratching) {
+                const rect = canvas.getBoundingClientRect();
+                scratch(e.clientX - rect.left, e.clientY - rect.top);
+                calculateProgress();
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isScratching = false;
+        });
+
+        // Touch events
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isScratching = true;
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            scratch(touch.clientX - rect.left, touch.clientY - rect.top);
+            calculateProgress();
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (isScratching) {
+                const rect = canvas.getBoundingClientRect();
+                const touch = e.touches[0];
+                scratch(touch.clientX - rect.left, touch.clientY - rect.top);
+                calculateProgress();
+            }
+        });
+
+        canvas.addEventListener('touchend', () => {
+            isScratching = false;
+        });
+    </script>
+</body>
+
+</html>
